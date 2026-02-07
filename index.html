@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Analysis Pro - Chart Pattern Tracker</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Light Mode Variables */
+        [data-theme="light"] {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #22c55e;
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --bg-hover: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --border-light: #cbd5e1;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Dark Mode Variables */
+        [data-theme="dark"] {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #22c55e;
+            --bg-primary: #0a0e15;
+            --bg-secondary: #14181f;
+            --bg-tertiary: #1c2129;
+            --bg-hover: #252b36;
+            --text-primary: #e4e6eb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --border: #2d3748;
+            --border-light: #374151;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            padding: 16px;
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .app-container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 20px 28px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border);
+            transition: background-color 0.3s;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--primary), #6366f1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 22px;
+        }
+
+        .header h1 {
+            color: var(--text-primary);
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .theme-toggle {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-icon {
+            padding: 8px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-icon:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            border-color: var(--primary);
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .content-area {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: background-color 0.3s;
+        }
+
+        .search-box {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 300px;
+            padding: 10px 14px 10px 38px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            color: var(--text-primary);
+            transition: all 0.2s;
+        }
+
+        .search-box-wrapper {
+            position: relative;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--bg-secondary);
+        }
+
+        .view-mode-toggle {
+            display: flex;
+            gap: 8px;
+            background: var(--bg-tertiary);
+            padding: 4px;
+            border-radius: 6px;
+        }
+
+        .view-mode-btn {
+            padding: 6px 12px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .view-mode-btn.active {
+            background: var(--bg-secondary);
+            color: var(--primary);
+            box-shadow: var(--shadow);
+        }
+
+        .sort-dropdown {
+            padding: 8px 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .stock-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .stock-table thead {
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stock-table th {
+            padding: 14px 20px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .stock-table th:hover {
+            color: var(--primary);
+        }
+
+        .stock-table th i {
+            margin-left: 4px;
+            font-size: 10px;
+        }
+
+        .stock-table tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background 0.15s;
+            cursor: pointer;
+        }
+
+        .stock-table tbody tr:hover {
+            background: var(--bg-hover);
+        }
+
+        .stock-table tbody tr.selected {
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .stock-table td {
+            padding: 16px 20px;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .stock-symbol {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 15px;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .stock-name-cell {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-green {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--success);
+        }
+
+        .badge-red {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+        }
+
+        .badge-blue {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--primary);
+        }
+
+        .badge-yellow {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+
+        .badge-gray {
+            background: rgba(148, 163, 184, 0.15);
+            color: var(--text-secondary);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 6px;
+        }
+
+        .detail-view {
+            background: var(--bg-primary);
+            padding: 24px;
+            min-height: 500px;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .detail-title h2 {
+            color: var(--text-primary);
+            font-size: 28px;
+            margin-bottom: 4px;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .detail-subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--bg-tertiary);
+            padding: 18px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            transition: background-color 0.3s;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .chart-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .all-images-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 16px;
+            padding: 24px;
+        }
+
+        .gallery-image-card {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .gallery-image-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .gallery-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: var(--bg-tertiary);
+        }
+
+        .gallery-image-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            padding: 12px;
+            color: white;
+        }
+
+        .chart-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .chart-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            cursor: pointer;
+            background: var(--bg-tertiary);
+        }
+
+        .chart-info {
+            padding: 14px;
+        }
+
+        .chart-date {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .chart-notes {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            line-height: 1.5;
+            max-height: 60px;
+            overflow: hidden;
+        }
+
+        .chart-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.2s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 28px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal h2 {
+            margin-bottom: 24px;
+            color: var(--text-primary);
+            font-size: 22px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 13px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            color: var(--text-primary);
+            font-family: inherit;
+        }
+
+        .form-select {
+            cursor: pointer;
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        textarea.form-input {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .file-upload {
+            border: 2px dashed var(--border);
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .file-upload:hover {
+            border-color: var(--primary);
+            background: var(--bg-secondary);
+        }
+
+        .file-upload.dragging {
+            border-color: var(--primary);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+
+        .image-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .preview-item {
+            position: relative;
+            width: 120px;
+            height: 120px;
+        }
+
+        .preview-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .remove-image {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--danger);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .lightbox-content {
+            position: relative;
+            max-width: 95%;
+            max-height: 95%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .lightbox img {
+            max-width: 100%;
+            max-height: 85vh;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: -50px;
+            right: 0;
+            background: var(--danger);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .lightbox-nav:hover {
+            background: rgba(0, 0, 0, 0.9);
+        }
+
+        .lightbox-nav.prev {
+            left: -60px;
+        }
+
+        .lightbox-nav.next {
+            right: -60px;
+        }
+
+        .lightbox-info {
+            margin-top: 16px;
+            color: white;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            padding: 14px 20px;
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            z-index: 3000;
+            animation: slideIn 0.3s;
+            border: 1px solid var(--border);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .toast.success {
+            background: rgba(34, 197, 94, 0.2);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .toast.error {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        @media (max-width: 1024px) {
+            .stock-table {
+                font-size: 12px;
+            }
+
+            .stock-table th,
+            .stock-table td {
+                padding: 12px 14px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .scrollbar-custom::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-track {
+            background: var(--bg-tertiary);
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-thumb:hover {
+            background: var(--border-light);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function StockAnalysisApp() {
+            const [stocks, setStocks] = useState([]);
+            const [selectedStock, setSelectedStock] = useState(null);
+            const [showAddStockModal, setShowAddStockModal] = useState(false);
+            const [showEditStockModal, setShowEditStockModal] = useState(false);
+            const [showAddChartModal, setShowAddChartModal] = useState(false);
+            const [searchTerm, setSearchTerm] = useState('');
+            const [lightboxData, setLightboxData] = useState(null);
+            const [toast, setToast] = useState(null);
+            const [theme, setTheme] = useState('dark');
+            const [sortBy, setSortBy] = useState('symbol');
+            const [sortOrder, setSortOrder] = useState('asc');
+            const [viewMode, setViewMode] = useState('table');
+            const [galleryMode, setGalleryMode] = useState('charts'); // 'charts' or 'all-images'
+            const [newStock, setNewStock] = useState({ 
+                name: '', 
+                symbol: '', 
+                sector: 'Technology',
+                exchange: 'NSE',
+                marketCap: 'Large Cap',
+                pattern: 'Bullish'
+            });
+            const [editStock, setEditStock] = useState(null);
+            const [newChart, setNewChart] = useState({ notes: '', images: [] });
+            const [isDragging, setIsDragging] = useState(false);
+
+            useEffect(() => {
+                const savedData = localStorage.getItem('stockAnalysisData');
+                const savedTheme = localStorage.getItem('stockAnalysisTheme') || 'dark';
+                if (savedData) {
+                    setStocks(JSON.parse(savedData));
+                }
+                setTheme(savedTheme);
+                document.documentElement.setAttribute('data-theme', savedTheme);
+            }, []);
+
+            useEffect(() => {
+                if (stocks.length > 0) {
+                    localStorage.setItem('stockAnalysisData', JSON.stringify(stocks));
+                }
+            }, [stocks]);
+
+            useEffect(() => {
+                localStorage.setItem('stockAnalysisTheme', theme);
+                document.documentElement.setAttribute('data-theme', theme);
+            }, [theme]);
+
+            useEffect(() => {
+                const handleBeforeUnload = () => {
+                    localStorage.setItem('stockAnalysisData', JSON.stringify(stocks));
+                };
+                window.addEventListener('beforeunload', handleBeforeUnload);
+                return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+            }, [stocks]);
+
+            const showToast = (message, type = 'success') => {
+                setToast({ message, type });
+                setTimeout(() => setToast(null), 3000);
+            };
+
+            const toggleTheme = () => {
+                setTheme(theme === 'dark' ? 'light' : 'dark');
+            };
+
+            const handleSort = (field) => {
+                if (sortBy === field) {
+                    setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+                } else {
+                    setSortBy(field);
+                    setSortOrder('asc');
+                }
+            };
+
+            const handleAddStock = () => {
+                if (!newStock.name || !newStock.symbol) {
+                    showToast('Please enter stock name and symbol', 'error');
+                    return;
+                }
+
+                const stock = {
+                    id: Date.now(),
+                    name: newStock.name,
+                    symbol: newStock.symbol.toUpperCase(),
+                    sector: newStock.sector,
+                    exchange: newStock.exchange,
+                    marketCap: newStock.marketCap,
+                    pattern: newStock.pattern,
+                    charts: [],
+                    createdAt: new Date().toISOString()
+                };
+
+                setStocks([...stocks, stock]);
+                setNewStock({ 
+                    name: '', 
+                    symbol: '', 
+                    sector: 'Technology',
+                    exchange: 'NSE',
+                    marketCap: 'Large Cap',
+                    pattern: 'Bullish'
+                });
+                setShowAddStockModal(false);
+                showToast('Stock added successfully!');
+            };
+
+            const handleEditStock = () => {
+                if (!editStock.name || !editStock.symbol) {
+                    showToast('Please enter stock name and symbol', 'error');
+                    return;
+                }
+
+                const updatedStocks = stocks.map(s => 
+                    s.id === editStock.id ? editStock : s
+                );
+
+                setStocks(updatedStocks);
+                if (selectedStock?.id === editStock.id) {
+                    setSelectedStock(editStock);
+                }
+                setShowEditStockModal(false);
+                setEditStock(null);
+                showToast('Stock updated successfully!');
+            };
+
+            const openEditModal = (stock, e) => {
+                e?.stopPropagation();
+                setEditStock({...stock});
+                setShowEditStockModal(true);
+            };
+
+            const handleDeleteStock = (stockId, e) => {
+                e?.stopPropagation();
+                if (confirm('Are you sure you want to delete this stock and all its charts?')) {
+                    setStocks(stocks.filter(s => s.id !== stockId));
+                    if (selectedStock?.id === stockId) {
+                        setSelectedStock(null);
+                        setViewMode('table');
+                    }
+                    showToast('Stock deleted successfully!');
+                }
+            };
+
+            const handleImageUpload = (e) => {
+                const files = Array.from(e.target.files);
+                processFiles(files);
+            };
+
+            const processFiles = (files) => {
+                files.forEach(file => {
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            setNewChart(prev => ({
+                                ...prev,
+                                images: [...prev.images, e.target.result]
+                            }));
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            };
+
+            const handleDragOver = (e) => {
+                e.preventDefault();
+                setIsDragging(true);
+            };
+
+            const handleDragLeave = () => {
+                setIsDragging(false);
+            };
+
+            const handleDrop = (e) => {
+                e.preventDefault();
+                setIsDragging(false);
+                const files = Array.from(e.dataTransfer.files);
+                processFiles(files);
+            };
+
+            const handleAddChart = () => {
+                if (newChart.images.length === 0) {
+                    showToast('Please upload at least one chart image', 'error');
+                    return;
+                }
+
+                const chart = {
+                    id: Date.now(),
+                    notes: newChart.notes,
+                    images: newChart.images,
+                    createdAt: new Date().toISOString()
+                };
+
+                const updatedStocks = stocks.map(stock => {
+                    if (stock.id === selectedStock.id) {
+                        return {
+                            ...stock,
+                            charts: [...stock.charts, chart]
+                        };
+                    }
+                    return stock;
+                });
+
+                setStocks(updatedStocks);
+                setSelectedStock({
+                    ...selectedStock,
+                    charts: [...selectedStock.charts, chart]
+                });
+                setNewChart({ notes: '', images: [] });
+                setShowAddChartModal(false);
+                showToast('Chart analysis added successfully!');
+            };
+
+            const handleDeleteChart = (chartId) => {
+                if (confirm('Are you sure you want to delete this chart?')) {
+                    const updatedStocks = stocks.map(stock => {
+                        if (stock.id === selectedStock.id) {
+                            return {
+                                ...stock,
+                                charts: stock.charts.filter(c => c.id !== chartId)
+                            };
+                        }
+                        return stock;
+                    });
+
+                    setStocks(updatedStocks);
+                    setSelectedStock({
+                        ...selectedStock,
+                        charts: selectedStock.charts.filter(c => c.id !== chartId)
+                    });
+                    showToast('Chart deleted successfully!');
+                }
+            };
+
+            const removePreviewImage = (index) => {
+                setNewChart(prev => ({
+                    ...prev,
+                    images: prev.images.filter((_, i) => i !== index)
+                }));
+            };
+
+            const exportToJSON = () => {
+                const dataStr = JSON.stringify(stocks, null, 2);
+                const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(dataBlob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `stock-analysis-pro_v3_backup-${new Date().toISOString().split('T')[0]}.json`;
+                link.click();
+                showToast('Backup downloaded successfully!');
+            };
+
+            const importFromJSON = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            const data = JSON.parse(e.target.result);
+                            setStocks(data);
+                            showToast('Data imported successfully!');
+                        } catch (error) {
+                            showToast('Error importing data. Please check the file format.', 'error');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+
+            const openLightbox = (images, startIndex = 0) => {
+                setLightboxData({ images, currentIndex: startIndex });
+            };
+
+            const closeLightbox = () => {
+                setLightboxData(null);
+            };
+
+            const nextImage = () => {
+                setLightboxData(prev => ({
+                    ...prev,
+                    currentIndex: (prev.currentIndex + 1) % prev.images.length
+                }));
+            };
+
+            const prevImage = () => {
+                setLightboxData(prev => ({
+                    ...prev,
+                    currentIndex: (prev.currentIndex - 1 + prev.images.length) % prev.images.length
+                }));
+            };
+
+            const handleRowClick = (stock) => {
+                setSelectedStock(stock);
+                setViewMode('detail');
+            };
+
+            const filteredStocks = stocks.filter(stock =>
+                stock.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                stock.symbol.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                stock.sector.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+
+            const sortedStocks = [...filteredStocks].sort((a, b) => {
+                let aVal = a[sortBy];
+                let bVal = b[sortBy];
+
+                if (sortBy === 'charts') {
+                    aVal = a.charts.length;
+                    bVal = b.charts.length;
+                }
+
+                if (typeof aVal === 'string') {
+                    aVal = aVal.toLowerCase();
+                    bVal = bVal.toLowerCase();
+                }
+
+                if (sortOrder === 'asc') {
+                    return aVal > bVal ? 1 : -1;
+                } else {
+                    return aVal < bVal ? 1 : -1;
+                }
+            });
+
+            const getBadgeClass = (pattern) => {
+                const classes = {
+                    'Bullish': 'badge-green',
+                    'Bearish': 'badge-red',
+                    'Neutral': 'badge-gray',
+                    'Breakout': 'badge-blue',
+                    'Reversal': 'badge-yellow'
+                };
+                return classes[pattern] || 'badge-gray';
+            };
+
+            const getMarketCapBadge = (marketCap) => {
+                const classes = {
+                    'Large Cap': 'badge-blue',
+                    'Mid Cap': 'badge-yellow',
+                    'Small Cap': 'badge-gray'
+                };
+                return classes[marketCap] || 'badge-gray';
+            };
+
+            const getSortIcon = (field) => {
+                if (sortBy !== field) return <i className="fas fa-sort"></i>;
+                return sortOrder === 'asc' ? 
+                    <i className="fas fa-sort-up"></i> : 
+                    <i className="fas fa-sort-down"></i>;
+            };
+
+            const getAllImages = () => {
+                const allImages = [];
+                selectedStock.charts.forEach(chart => {
+                    chart.images.forEach(image => {
+                        allImages.push({
+                            image,
+                            chartId: chart.id,
+                            date: chart.createdAt,
+                            notes: chart.notes
+                        });
+                    });
+                });
+                return allImages;
+            };
+
+            return (
+                <div className="app-container">
+                    <header className="header">
+                        <div className="logo-section">
+                            <div className="logo">
+                                <i className="fas fa-chart-line"></i>
+                            </div>
+                            <h1>Stock Analysis Pro</h1>
+                        </div>
+                        <div className="header-actions">
+                            <button className="theme-toggle" onClick={toggleTheme}>
+                                <i className={`fas fa-${theme === 'dark' ? 'sun' : 'moon'}`}></i>
+                                {theme === 'dark' ? 'Light' : 'Dark'}
+                            </button>
+                            <button className="btn btn-secondary" onClick={exportToJSON}>
+                                <i className="fas fa-download"></i>
+                                Export
+                            </button>
+                            <label className="btn btn-outline" style={{margin: 0, cursor: 'pointer'}}>
+                                <i className="fas fa-upload"></i>
+                                Import
+                                <input type="file" accept=".json" onChange={importFromJSON} style={{display: 'none'}} />
+                            </label>
+                            <button className="btn btn-primary" onClick={() => setShowAddStockModal(true)}>
+                                <i className="fas fa-plus"></i>
+                                Add Stock
+                            </button>
+                        </div>
+                    </header>
+
+                    <div className="main-content">
+                        {viewMode === 'table' ? (
+                            <div className="content-area">
+                                <div className="search-box">
+                                    <div className="search-box-wrapper">
+                                        <i className="fas fa-search search-icon"></i>
+                                        <input
+                                            type="text"
+                                            className="search-input"
+                                            placeholder="Search stocks by name, symbol, or sector..."
+                                            value={searchTerm}
+                                            onChange={(e) => setSearchTerm(e.target.value)}
+                                        />
+                                    </div>
+                                </div>
+                                {sortedStocks.length === 0 ? (
+                                    <div className="empty-state">
+                                        <i className="fas fa-chart-area"></i>
+                                        <h2>No Stocks Found</h2>
+                                        <p>Add your first stock to start tracking chart patterns</p>
+                                    </div>
+                                ) : (
+                                    <div style={{overflowX: 'auto'}} className="scrollbar-custom">
+                                        <table className="stock-table">
+                                            <thead>
+                                                <tr>
+                                                    <th onClick={() => handleSort('symbol')}>
+                                                        Symbol {getSortIcon('symbol')}
+                                                    </th>
+                                                    <th onClick={() => handleSort('name')}>
+                                                        Company Name {getSortIcon('name')}
+                                                    </th>
+                                                    <th onClick={() => handleSort('sector')}>
+                                                        Sector {getSortIcon('sector')}
+                                                    </th>
+                                                    <th onClick={() => handleSort('exchange')}>
+                                                        Exchange {getSortIcon('exchange')}
+                                                    </th>
+                                                    <th onClick={() => handleSort('marketCap')}>
+                                                        Market Cap {getSortIcon('marketCap')}
+                                                    </th>
+                                                    <th onClick={() => handleSort('pattern')}>
+                                                        Pattern {getSortIcon('pattern')}
+                                                    </th>
+                                                    <th onClick={() => handleSort('charts')}>
+                                                        Charts {getSortIcon('charts')}
+                                                    </th>
+                                                    <th onClick={() => handleSort('createdAt')}>
+                                                        Last Updated {getSortIcon('createdAt')}
+                                                    </th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {sortedStocks.map(stock => (
+                                                    <tr 
+                                                        key={stock.id} 
+                                                        onClick={() => handleRowClick(stock)}
+                                                        className={selectedStock?.id === stock.id ? 'selected' : ''}
+                                                    >
+                                                        <td className="stock-symbol">{stock.symbol}</td>
+                                                        <td className="stock-name-cell">{stock.name}</td>
+                                                        <td>{stock.sector}</td>
+                                                        <td>
+                                                            <span className="badge badge-gray">{stock.exchange}</span>
+                                                        </td>
+                                                        <td>
+                                                            <span className={`badge ${getMarketCapBadge(stock.marketCap)}`}>
+                                                                {stock.marketCap}
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            <span className={`badge ${getBadgeClass(stock.pattern)}`}>
+                                                                {stock.pattern}
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            <span style={{fontFamily: 'IBM Plex Mono'}}>
+                                                                {stock.charts.length}
+                                                            </span>
+                                                        </td>
+                                                        <td style={{color: 'var(--text-secondary)', fontSize: '13px'}}>
+                                                            {new Date(stock.createdAt).toLocaleDateString()}
+                                                        </td>
+                                                        <td>
+                                                            <div className="action-buttons">
+                                                                <button 
+                                                                    className="btn-icon"
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        handleRowClick(stock);
+                                                                    }}
+                                                                    title="View Details"
+                                                                >
+                                                                    <i className="fas fa-eye"></i>
+                                                                </button>
+                                                                <button 
+                                                                    className="btn-icon"
+                                                                    onClick={(e) => openEditModal(stock, e)}
+                                                                    title="Edit Stock"
+                                                                >
+                                                                    <i className="fas fa-edit"></i>
+                                                                </button>
+                                                                <button 
+                                                                    className="btn-icon"
+                                                                    onClick={(e) => handleDeleteStock(stock.id, e)}
+                                                                    title="Delete Stock"
+                                                                >
+                                                                    <i className="fas fa-trash"></i>
+                                                                </button>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                )}
+                            </div>
+                        ) : (
+                            <div className="content-area">
+                                <div className="detail-view">
+                                    <div className="detail-header">
+                                        <div className="detail-title">
+                                            <h2>{selectedStock.symbol}</h2>
+                                            <p className="detail-subtitle">
+                                                {selectedStock.name} • {selectedStock.sector} • {selectedStock.exchange}
+                                            </p>
+                                        </div>
+                                        <div className="detail-actions">
+                                            <button 
+                                                className="btn btn-outline"
+                                                onClick={() => setViewMode('table')}
+                                            >
+                                                <i className="fas fa-arrow-left"></i>
+                                                Back to Table
+                                            </button>
+                                            <div className="view-mode-toggle">
+                                                <button 
+                                                    className={`view-mode-btn ${galleryMode === 'charts' ? 'active' : ''}`}
+                                                    onClick={() => setGalleryMode('charts')}
+                                                >
+                                                    <i className="fas fa-th-large"></i> Charts
+                                                </button>
+                                                <button 
+                                                    className={`view-mode-btn ${galleryMode === 'all-images' ? 'active' : ''}`}
+                                                    onClick={() => setGalleryMode('all-images')}
+                                                >
+                                                    <i className="fas fa-images"></i> All Images
+                                                </button>
+                                            </div>
+                                            <button
+                                                className="btn btn-primary"
+                                                onClick={() => setShowAddChartModal(true)}
+                                            >
+                                                <i className="fas fa-plus"></i>
+                                                Add Chart
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div className="stats-grid">
+                                        <div className="stat-card">
+                                            <div className="stat-label">Total Charts</div>
+                                            <div className="stat-value">{selectedStock.charts.length}</div>
+                                        </div>
+                                        <div className="stat-card">
+                                            <div className="stat-label">Total Images</div>
+                                            <div className="stat-value">
+                                                {selectedStock.charts.reduce((acc, chart) => acc + chart.images.length, 0)}
+                                            </div>
+                                        </div>
+                                        <div className="stat-card">
+                                            <div className="stat-label">Market Cap</div>
+                                            <div className="stat-value" style={{fontSize: '16px'}}>
+                                                {selectedStock.marketCap}
+                                            </div>
+                                        </div>
+                                        <div className="stat-card">
+                                            <div className="stat-label">Pattern</div>
+                                            <div className="stat-value" style={{fontSize: '18px'}}>
+                                                <span className={`badge ${getBadgeClass(selectedStock.pattern)}`}>
+                                                    {selectedStock.pattern}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {galleryMode === 'charts' ? (
+                                        selectedStock.charts.length === 0 ? (
+                                            <div className="empty-state">
+                                                <i className="fas fa-image"></i>
+                                                <h3>No chart analysis yet</h3>
+                                                <p>Click "Add Chart" to start tracking patterns for {selectedStock.symbol}</p>
+                                            </div>
+                                        ) : (
+                                            <div className="chart-gallery">
+                                                {selectedStock.charts.map(chart => (
+                                                    <div key={chart.id} className="chart-card">
+                                                        <img
+                                                            src={chart.images[0]}
+                                                            alt="Chart"
+                                                            className="chart-image"
+                                                            onClick={() => openLightbox(chart.images, 0)}
+                                                        />
+                                                        <div className="chart-info">
+                                                            <div className="chart-date">
+                                                                {new Date(chart.createdAt).toLocaleString()}
+                                                            </div>
+                                                            {chart.notes && (
+                                                                <div className="chart-notes">{chart.notes}</div>
+                                                            )}
+                                                            {chart.images.length > 1 && (
+                                                                <div style={{fontSize: '12px', color: 'var(--text-muted)', marginBottom: '12px'}}>
+                                                                    <i className="fas fa-images"></i> {chart.images.length} images
+                                                                </div>
+                                                            )}
+                                                            <div className="chart-actions">
+                                                                <button
+                                                                    className="btn btn-primary btn-small"
+                                                                    onClick={() => openLightbox(chart.images, 0)}
+                                                                >
+                                                                    <i className="fas fa-eye"></i>
+                                                                    View All
+                                                                </button>
+                                                                <button
+                                                                    className="btn btn-danger btn-small"
+                                                                    onClick={() => handleDeleteChart(chart.id)}
+                                                                >
+                                                                    <i className="fas fa-trash"></i>
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )
+                                    ) : (
+                                        getAllImages().length === 0 ? (
+                                            <div className="empty-state">
+                                                <i className="fas fa-images"></i>
+                                                <h3>No images yet</h3>
+                                                <p>Add chart analyses to see all images in gallery view</p>
+                                            </div>
+                                        ) : (
+                                            <div className="all-images-gallery">
+                                                {getAllImages().map((item, index) => (
+                                                    <div 
+                                                        key={index} 
+                                                        className="gallery-image-card"
+                                                        onClick={() => openLightbox([item.image], 0)}
+                                                    >
+                                                        <img src={item.image} alt="Chart" className="gallery-image" />
+                                                        <div className="gallery-image-info">
+                                                            <div style={{fontSize: '11px', marginBottom: '4px'}}>
+                                                                {new Date(item.date).toLocaleDateString()}
+                                                            </div>
+                                                            {item.notes && (
+                                                                <div style={{fontSize: '12px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>
+                                                                    {item.notes}
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Add Stock Modal */}
+                    {showAddStockModal && (
+                        <div className="modal-overlay" onClick={() => setShowAddStockModal(false)}>
+                            <div className="modal" onClick={(e) => e.stopPropagation()}>
+                                <h2>Add New Stock</h2>
+                                <div className="form-grid">
+                                    <div className="form-group">
+                                        <label className="form-label">Stock Symbol *</label>
+                                        <input
+                                            type="text"
+                                            className="form-input"
+                                            placeholder="e.g., AAPL, RELIANCE"
+                                            value={newStock.symbol}
+                                            onChange={(e) => setNewStock({...newStock, symbol: e.target.value.toUpperCase()})}
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label className="form-label">Exchange</label>
+                                        <select 
+                                            className="form-select"
+                                            value={newStock.exchange}
+                                            onChange={(e) => setNewStock({...newStock, exchange: e.target.value})}
+                                        >
+                                            <option value="NSE">NSE</option>
+                                            <option value="BSE">BSE</option>
+                                            <option value="NASDAQ">NASDAQ</option>
+                                            <option value="NYSE">NYSE</option>
+                                        </select>
+                                    </div>
+                                    <div className="form-group full-width">
+                                        <label className="form-label">Company Name *</label>
+                                        <input
+                                            type="text"
+                                            className="form-input"
+                                            placeholder="e.g., Apple Inc., Reliance Industries"
+                                            value={newStock.name}
+                                            onChange={(e) => setNewStock({...newStock, name: e.target.value})}
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label className="form-label">Sector</label>
+                                        <select 
+                                            className="form-select"
+                                            value={newStock.sector}
+                                            onChange={(e) => setNewStock({...newStock, sector: e.target.value})}
+                                        >
+                                            <option value="Technology">Technology</option>
+                                            <option value="Finance">Finance</option>
+                                            <option value="Healthcare">Healthcare</option>
+                                            <option value="Energy">Energy</option>
+                                            <option value="Consumer">Consumer</option>
+                                            <option value="Industrial">Industrial</option>
+                                            <option value="Materials">Materials</option>
+                                            <option value="Utilities">Utilities</option>
+                                            <option value="Real Estate">Real Estate</option>
+                                        </select>
+                                    </div>
+                                    <div className="form-group">
+                                        <label className="form-label">Market Cap</label>
+                                        <select 
+                                            className="form-select"
+                                            value={newStock.marketCap}
+                                            onChange={(e) => setNewStock({...newStock, marketCap: e.target.value})}
+                                        >
+                                            <option value="Large Cap">Large Cap</option>
+                                            <option value="Mid Cap">Mid Cap</option>
+                                            <option value="Small Cap">Small Cap</option>
+                                        </select>
+                                    </div>
+                                    <div className="form-group full-width">
+                                        <label className="form-label">Current Pattern</label>
+                                        <select 
+                                            className="form-select"
+                                            value={newStock.pattern}
+                                            onChange={(e) => setNewStock({...newStock, pattern: e.target.value})}
+                                        >
+                                            <option value="Bullish">Bullish</option>
+                                            <option value="Bearish">Bearish</option>
+                                            <option value="Neutral">Neutral</option>
+                                            <option value="Breakout">Breakout</option>
+                                            <option value="Reversal">Reversal</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div className="modal-actions">
+                                    <button className="btn btn-outline" onClick={() => setShowAddStockModal(false)}>
+                                        Cancel
+                                    </button>
+                                    <button className="btn btn-primary" onClick={handleAddStock}>
+                                        <i className="fas fa-plus"></i>
+                                        Add Stock
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Edit Stock Modal */}
+                    {showEditStockModal && editStock && (
+                        <div className="modal-overlay" onClick={() => setShowEditStockModal(false)}>
+                            <div className="modal" onClick={(e) => e.stopPropagation()}>
+                                <h2>Edit Stock</h2>
+                                <div className="form-grid">
+                                    <div className="form-group">
+                                        <label className="form-label">Stock Symbol *</label>
+                                        <input
+                                            type="text"
+                                            className="form-input"
+                                            placeholder="e.g., AAPL, RELIANCE"
+                                            value={editStock.symbol}
+                                            onChange={(e) => setEditStock({...editStock, symbol: e.target.value.toUpperCase()})}
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label className="form-label">Exchange</label>
+                                        <select 
+                                            className="form-select"
+                                            value={editStock.exchange}
+                                            onChange={(e) => setEditStock({...editStock, exchange: e.target.value})}
+                                        >
+                                            <option value="NSE">NSE</option>
+                                            <option value="BSE">BSE</option>
+                                            <option value="NASDAQ">NASDAQ</option>
+                                            <option value="NYSE">NYSE</option>
+                                        </select>
+                                    </div>
+                                    <div className="form-group full-width">
+                                        <label className="form-label">Company Name *</label>
+                                        <input
+                                            type="text"
+                                            className="form-input"
+                                            placeholder="e.g., Apple Inc., Reliance Industries"
+                                            value={editStock.name}
+                                            onChange={(e) => setEditStock({...editStock, name: e.target.value})}
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label className="form-label">Sector</label>
+                                        <select 
+                                            className="form-select"
+                                            value={editStock.sector}
+                                            onChange={(e) => setEditStock({...editStock, sector: e.target.value})}
+                                        >
+                                            <option value="Technology">Technology</option>
+                                            <option value="Finance">Finance</option>
+                                            <option value="Healthcare">Healthcare</option>
+                                            <option value="Energy">Energy</option>
+                                            <option value="Consumer">Consumer</option>
+                                            <option value="Industrial">Industrial</option>
+                                            <option value="Materials">Materials</option>
+                                            <option value="Utilities">Utilities</option>
+                                            <option value="Real Estate">Real Estate</option>
+                                        </select>
+                                    </div>
+                                    <div className="form-group">
+                                        <label className="form-label">Market Cap</label>
+                                        <select 
+                                            className="form-select"
+                                            value={editStock.marketCap}
+                                            onChange={(e) => setEditStock({...editStock, marketCap: e.target.value})}
+                                        >
+                                            <option value="Large Cap">Large Cap</option>
+                                            <option value="Mid Cap">Mid Cap</option>
+                                            <option value="Small Cap">Small Cap</option>
+                                        </select>
+                                    </div>
+                                    <div className="form-group full-width">
+                                        <label className="form-label">Current Pattern</label>
+                                        <select 
+                                            className="form-select"
+                                            value={editStock.pattern}
+                                            onChange={(e) => setEditStock({...editStock, pattern: e.target.value})}
+                                        >
+                                            <option value="Bullish">Bullish</option>
+                                            <option value="Bearish">Bearish</option>
+                                            <option value="Neutral">Neutral</option>
+                                            <option value="Breakout">Breakout</option>
+                                            <option value="Reversal">Reversal</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div className="modal-actions">
+                                    <button className="btn btn-outline" onClick={() => {
+                                        setShowEditStockModal(false);
+                                        setEditStock(null);
+                                    }}>
+                                        Cancel
+                                    </button>
+                                    <button className="btn btn-primary" onClick={handleEditStock}>
+                                        <i className="fas fa-save"></i>
+                                        Save Changes
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Add Chart Modal */}
+                    {showAddChartModal && (
+                        <div className="modal-overlay" onClick={() => setShowAddChartModal(false)}>
+                            <div className="modal" onClick={(e) => e.stopPropagation()}>
+                                <h2>Add Chart Analysis for {selectedStock.symbol}</h2>
+                                <div className="form-group">
+                                    <label className="form-label">Upload Charts *</label>
+                                    <div
+                                        className={`file-upload ${isDragging ? 'dragging' : ''}`}
+                                        onDragOver={handleDragOver}
+                                        onDragLeave={handleDragLeave}
+                                        onDrop={handleDrop}
+                                        onClick={() => document.getElementById('chart-upload').click()}
+                                    >
+                                        <i className="fas fa-cloud-upload-alt" style={{fontSize: '48px', color: 'var(--primary)', marginBottom: '16px'}}></i>
+                                        <p style={{color: 'var(--text-primary)'}}>Click or drag & drop chart images here</p>
+                                        <p style={{fontSize: '12px', color: 'var(--text-muted)', marginTop: '8px'}}>
+                                            Supports PNG and JPEG
+                                        </p>
+                                        <input
+                                            id="chart-upload"
+                                            type="file"
+                                            accept="image/png,image/jpeg"
+                                            multiple
+                                            onChange={handleImageUpload}
+                                            style={{display: 'none'}}
+                                        />
+                                    </div>
+                                    {newChart.images.length > 0 && (
+                                        <div className="image-preview">
+                                            {newChart.images.map((img, index) => (
+                                                <div key={index} className="preview-item">
+                                                    <img src={img} alt={`Preview ${index}`} className="preview-image" />
+                                                    <div className="remove-image" onClick={() => removePreviewImage(index)}>
+                                                        <i className="fas fa-times"></i>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="form-group">
+                                    <label className="form-label">Analysis Notes</label>
+                                    <textarea
+                                        className="form-input"
+                                        placeholder="Add your analysis: patterns observed, support/resistance levels, indicators, volume analysis, predictions..."
+                                        value={newChart.notes}
+                                        onChange={(e) => setNewChart({...newChart, notes: e.target.value})}
+                                    />
+                                </div>
+                                <div className="modal-actions">
+                                    <button className="btn btn-outline" onClick={() => {
+                                        setShowAddChartModal(false);
+                                        setNewChart({ notes: '', images: [] });
+                                    }}>
+                                        Cancel
+                                    </button>
+                                    <button className="btn btn-primary" onClick={handleAddChart}>
+                                        <i className="fas fa-save"></i>
+                                        Save Analysis
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Lightbox */}
+                    {lightboxData && (
+                        <div className="lightbox" onClick={closeLightbox}>
+                            <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
+                                <div className="lightbox-close" onClick={closeLightbox}>
+                                    <i className="fas fa-times"></i>
+                                </div>
+                                <img src={lightboxData.images[lightboxData.currentIndex]} alt="Chart" />
+                                {lightboxData.images.length > 1 && (
+                                    <>
+                                        <div className="lightbox-nav prev" onClick={prevImage}>
+                                            <i className="fas fa-chevron-left"></i>
+                                        </div>
+                                        <div className="lightbox-nav next" onClick={nextImage}>
+                                            <i className="fas fa-chevron-right"></i>
+                                        </div>
+                                        <div className="lightbox-info">
+                                            {lightboxData.currentIndex + 1} / {lightboxData.images.length}
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Toast */}
+                    {toast && (
+                        <div className={`toast ${toast.type}`}>
+                            <i className={`fas fa-${toast.type === 'success' ? 'check-circle' : 'exclamation-circle'}`} style={{marginRight: '8px'}}></i>
+                            {toast.message}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<StockAnalysisApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>
